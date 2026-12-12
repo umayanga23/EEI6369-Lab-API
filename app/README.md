@@ -2,7 +2,7 @@
 
 Java 17 / Spring Boot REST CRUD API with PostgreSQL persistence. The API image uses a multi-stage build and runs as UID 10001, not root. Spring Boot Actuator exposes `/actuator/health`; the database component status is visible without disclosing connection details.
 
-Spring Boot 3.5.16 is used to keep the project on the Spring Boot 3 line and support Java 17. Check the coursework brief before changing framework or Java versions.
+Spring Boot 4.1.3 provides the patched Spring Framework, Tomcat, Jackson, and PostgreSQL dependencies needed by the security scan, while retaining Java 17. The runtime image also applies Alpine package security updates during its build.
 
 ## API routes
 
@@ -46,7 +46,7 @@ The app uses Hibernate `ddl-auto=update` for this lab so the table is created at
 
 ## GitHub Actions and DevSecOps configuration
 
-`.github/workflows/devsecops.yml` builds the app, runs Maven's `verify` lifecycle, runs SonarCloud analysis when configured, builds and scans the container with Trivy, and pushes a SHA-tagged image to ECR from pushes to `main` only after scanning passes.
+`.github/workflows/devsecops.yml` builds the app, runs Maven's `verify` lifecycle, runs SonarCloud analysis when configured, builds the container, and tests its health, JSON responses, CRUD persistence, validation, and 404 handling against a disposable PostgreSQL database. Trivy then scans the image, and a SHA-tagged image is pushed to ECR from pushes to `main` only after the checks pass. The CI database password is a public, test-only value and must never be reused for a deployed database.
 
 Add these repository variables in GitHub Settings → Secrets and variables → Actions → Variables:
 
@@ -69,5 +69,5 @@ For pull requests and non-main events, the workflow builds and scans but does no
 
 - This workspace did not contain an existing application repository. This is a new `app/` project scaffold and workflow, not a deployed application.
 - Java, Maven, and Docker were not installed in the local workspace at the time these files were created, so local compilation, container build, API CRUD, and RDS integration are still unverified.
-- The workflow and GitHub variables/secrets have not been installed in a GitHub repository. SonarCloud and ECR results will exist only after a repository is connected and the required settings are added.
-- Add tests before relying on the Maven verification step as evidence of application behavior.
+- The workflow is installed in `umayanga23/EEI6369-Lab-API`. SonarCloud and ECR results require their corresponding GitHub settings; a green build with those steps skipped does not verify analysis or publishing.
+- Container behavior is checked by `.github/scripts/smoke-test.py` in CI. RDS connectivity and EC2 deployment require separate verification against the AWS environment.

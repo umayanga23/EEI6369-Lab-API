@@ -7,7 +7,10 @@ COPY src ./src
 RUN mvn -B -DskipTests package
 
 FROM eclipse-temurin:17-jre-alpine
-RUN addgroup -S -g 10001 app && adduser -S -u 10001 -G app app
+# Apply security updates released after the base image was published.
+RUN apk upgrade --no-cache \
+    && addgroup -S -g 10001 app \
+    && adduser -S -u 10001 -G app app
 WORKDIR /app
 COPY --from=build --chown=10001:10001 /workspace/target/lab-api.jar /app/lab-api.jar
 USER 10001:10001
