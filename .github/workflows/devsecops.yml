@@ -66,6 +66,7 @@ jobs:
           -Dsonar.qualitygate.wait=true
 
       - name: Build container image
+        id: build-image
         run: docker build --pull -t eei6369-lab-api:${GITHUB_SHA} ./app
 
       - name: Verify container health and API CRUD with PostgreSQL
@@ -88,6 +89,7 @@ jobs:
         run: docker rm --force lab-api-smoke || true
 
       - name: Scan container image with Trivy
+        if: ${{ !cancelled() && steps.build-image.outcome == 'success' }}
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: eei6369-lab-api:${{ github.sha }}

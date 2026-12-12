@@ -2,6 +2,7 @@
 
 import json
 import time
+from datetime import datetime, timedelta
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
@@ -48,7 +49,13 @@ def main():
     check(created["title"] == original["title"] and created.get("createdAt"), "Invalid create JSON")
 
     status, _, record = request("GET", record_path)
-    check(status == 200 and record == created, "Created record did not persist")
+    check(status == 200 and record.get("id") == created["id"]
+          and all(record.get(field) == value for field, value in original.items()),
+          f"Created record did not persist: {status}, {record}")
+    # PostgreSQL stores timestamps at microsecond precision; Instant can include nanoseconds.
+    created_at = datetime.fromisoformat(created["createdAt"])
+    stored_at = datetime.fromisoformat(record["createdAt"])
+    check(abs(stored_at - created_at) <= timedelta(microseconds=1), "Creation time did not persist")
     status, _, records = request("GET", "/api/records")
     check(status == 200 and any(item["id"] == created["id"] for item in records), "List omitted record")
 
