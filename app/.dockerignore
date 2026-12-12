@@ -1,0 +1,8 @@
+target
+.git
+.env
+*.pem
+*.key
+*.p12
+*.jks
+README.md

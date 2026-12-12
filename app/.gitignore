@@ -1,0 +1,10 @@
+target/
+.env
+.idea/
+*.iml
+*.log
+global-bundle.pem
+*.pem
+*.key
+*.p12
+*.jks
